@@ -120,6 +120,29 @@ RACSignal *signal = [[RACSignal createSignal:^RACDisposable *(id <RACSubscriber>
 ```
 
 Now you can use your manager with promises!
+```objc
+[[[[self.networkManager loginUserWithEmail:@"email" password:@"password"]
+
+    // Get user info
+    flattenMap:^RACStream *(id value) {
+        return [self.networkManager getUserInfo];
+    }]
+
+    // Logout user if invalid or return logged in user
+    flattenMap:^RACStream *(NSDictionary *resp2) {
+        if (resp2[@"invalid"]) {
+            return [self.networkManager logoutUser];
+        } else {
+            return [RACSignal return:resp2];
+        }
+    }]
+
+    // Handle successful result
+    subscribeNext:^(id x) {
+        [self handleSuccess:x];
+    } error:^(NSError *error) {
+    [self handleError:error];
+}];
 ```
 Profit.
 
