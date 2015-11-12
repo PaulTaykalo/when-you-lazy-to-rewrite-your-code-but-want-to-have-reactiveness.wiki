@@ -2,6 +2,25 @@ Welcome to the when-you-lazy-to-rewrite-your-code-but-want-to-have-reactiveness 
 ## Idea
 
 Often in projects you have callback hell :) You do. Glad if you don't have those. And at some point of time someone comes in and says:"let's use new library that uses promises/futures/reactiveness, so we won't have callback hell anymore!". And you agree, that you need to do it, but your codebase is soo big, that you cannot do migration with one change.
+```
+[self.networkManager loginUserWithEmail:@"email" password:@"password" success:^(NSDictionary *responseDictionary) {
+    [self.networkManager getUserInfoWithSuccess:^(NSDictionary *resp2) {
+        if (resp2[@"invalid"]) {
+            [self.networkManager logoutUserWithSuccess:^(NSDictionary *loggedOut) {
+                [self handleSuccess:loggedOut];
+            } failure:^(NSError *error) {
+                [self handleError:error];
+            }];
+        } else {
+            [self handleSuccess:resp2];
+        }
+    }  failure:^(NSError *error) {
+        [self handleError:error];
+    }];
+} failure:^(NSError *error) {
+    [self handleError:error];
+}];
+```
 
 Here's an implementation of _crazy_ idea how you can perform such migration, so
 * You don't need to rewrite everything at once
@@ -154,6 +173,5 @@ Profit.
 * We can easily add cancelling there
 * This one was just a proof of concept, that this is teoretically possible to do in short period of time
 * Make code, not war
-
 
 
